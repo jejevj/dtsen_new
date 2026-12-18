@@ -95,7 +95,7 @@
                   </tr>
                   <tr><td class="td-label">NIK</td><td class="td-value">{{ nikMasked }}</td></tr>
                   <tr><td class="td-label">Desil</td><td class="td-value">{{ mustahik.desil ?? '-' }}</td></tr>
-                  <tr><td class="td-label">Jenis Kelamin</td><td class="td-value">{{ mustahik.jenis_kelamin==='m'?'Laki-laki':'Perempuan' }}</td></tr>
+                  <tr><td class="td-label">Jenis Kelamin</td><td class="td-value">{{ mustahik.jenis_kelamin }}</td></tr>
                   <tr><td class="td-label">Usia</td><td class="td-value">{{ mustahik.usia }} tahun</td></tr>
                   <tr><td class="td-label">Agama</td><td class="td-value">{{ mustahik.agama }}</td></tr>
                   <!-- <tr><td class="td-label">Jumlah Tanggungan</td><td class="td-value">{{ mustahik.tanggungan }} jiwa</td></tr> -->
