@@ -304,9 +304,9 @@
                     <p class="text-lg font-black text-purple-700">{{ formatRupiah(riwayatBantuanTotal) }}</p>
                   </div>
                   <div class="rounded-xl p-4" style="background:#eff6ff;">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 mb-1">Total LAZ Berkontribusi</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 mb-1">Total Lembaga Zakat Berkontribusi</p>
                     <p class="text-lg font-black text-blue-700">{{ riwayatBantuanTotalLaz }}</p>
-                    <p class="text-xs text-gray-400 mt-0.5">LAZ berbeda yang pernah menyalurkan bantuan</p>
+                    <p class="text-xs text-gray-400 mt-0.5">Lembaga Zakat berbeda yang pernah menyalurkan bantuan</p>
                   </div>
                 </div>
               </div>
@@ -358,7 +358,7 @@
                     <thead>
                       <tr>
                         <th>Tahun</th>
-                        <th>LAZ</th>
+                        <th>Lembaga Zakat</th>
                         <th>Periode</th>
                         <th>Program</th>
                         <th>Bidang</th>
@@ -413,7 +413,7 @@
                   <p class="text-sm font-semibold text-gray-600">Bukan Penerima Manfaat</p>
                   <span class="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">MUSTAHIK</span>
                 </div>
-                <p class="text-xs text-gray-400 mt-0.5">NIK <strong>{{ maskedLastNik }}</strong> tidak terdaftar sebagai mustahik penerima zakat/bantuan LAZ.</p>
+                <p class="text-xs text-gray-400 mt-0.5">NIK <strong>{{ maskedLastNik }}</strong> tidak terdaftar sebagai mustahik penerima zakat/bantuan Lembaga Zakat.</p>
               </div>
             </div>
           </div>

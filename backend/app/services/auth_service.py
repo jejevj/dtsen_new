@@ -85,7 +85,7 @@ class AuthService:
         # ── 2. Cari user di t_dtsen_akses ────────────────────────────────────
         dtsen = TDtsenAkses.query.filter(
             or_(TDtsenAkses.email == identifier, TDtsenAkses.notelp == identifier)
-        ).first()
+        ).order_by(TDtsenAkses.dtsen_akses_id.desc()).first()
 
         if not dtsen:
             return {
