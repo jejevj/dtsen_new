@@ -31,6 +31,8 @@ SKALA_MAP = {
 GENDER_MAP = {
     'm': 'Laki - Laki',
     'f': 'Perempuan',
+    'M': 'Laki - Laki',
+    'F': 'Perempuan',
 }
 
 METODE_MAP = {
