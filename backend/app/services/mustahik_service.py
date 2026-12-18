@@ -123,8 +123,15 @@ def _format_tanggal(d) -> str | None:
 # tetap ditemukan. Filter laz_status dipindah ke kondisi JOIN (bukan WHERE)
 # sehingga row tetap ada meski laz_status tidak memenuhi syarat.
 _DETAIL_SQL = """
-    SELECT
-        m.*,
+    SELECT DISTINCT
+        mm.*,
+        m.nama_lengkap as m_nama,
+        m.jenis_kelamin as m_kelamin,
+        m.tanggungan as m_tanggungan,
+        m.agama as m_agama,
+        m.desil as m_desil,
+        m.tanggal_lahir as m_tanggal_lahir,
+        m.kawin_status as m_kawin_status,
         l.laz_nama,
         l.skala,
         p.program_nama,
@@ -135,13 +142,14 @@ _DETAIL_SQL = """
         ktp_prov.provinsi_nama  AS ktp_provinsi_nama,
         ktp_kab.kabkota_nama    AS ktp_kabkota_nama,
         ktp_kec.kecamatan_nama  AS ktp_kecamatan_nama,
-        ktp_kel.kelurahan_nama  AS ktp_kelurahan_nama,
-        '1' AS desil
-    FROM t_mustahik m
+        ktp_kel.kelurahan_nama  AS ktp_kelurahan_nama
+    FROM t_mustahik mm
+    LEFT JOIN t_mustahik_master m
+        ON mm.nik = m.nik
     LEFT JOIN t_laz l
-        ON m.laz_kode = l.laz_kode
+        ON mm.laz_kode = l.laz_kode
     LEFT JOIN t_program p
-        ON m.program_kode = p.program_kode
+        ON mm.program_kode = p.program_kode
     LEFT JOIN m_provinsi prov ON m.provinsi_kode = prov.provinsi_kode
     LEFT JOIN m_kabkota kab ON m.kabkota_kode = kab.kabkota_kode
     LEFT JOIN m_kecamatan kec ON m.kecamatan_kode = kec.kecamatan_kode
@@ -151,7 +159,7 @@ _DETAIL_SQL = """
     LEFT JOIN m_kecamatan ktp_kec ON m.ktp_kecamatan_kode = ktp_kec.kecamatan_kode
     LEFT JOIN m_kelurahan ktp_kel ON m.ktp_kelurahan_kode = ktp_kel.kelurahan_kode
     WHERE m.nik = :nik
-    ORDER BY m.created_at DESC
+    ORDER BY mm.created_at DESC
 """
 
 def _rows_to_detail_items(rows) -> list:
@@ -163,10 +171,10 @@ def _rows_to_detail_items(rows) -> list:
             # "nik_hashed": base64.urlsafe_b64encode(nik_plain.encode()).decode() if nik_plain else None,
             "nik_hashed" : encrypt(str(row["nik"])),
             # "kk": row["kk"],
-            "nama_lengkap": row["nama_lengkap"],
-            "jenis_kelamin": GENDER_MAP.get(row["jenis_kelamin"], row["jenis_kelamin"]),
+            "nama_lengkap": row["m_nama"],
+            "jenis_kelamin": GENDER_MAP.get(row["m_kelamin"], row["m_kelamin"]),
             # "lahir_tanggal": _format_tanggal(row["lahir_tanggal"]),
-            "agama": row["agama"],
+            "agama": row["m_agama"],
             "rupiah": str(row["rupiah"]),
             "tipe_penerimaan": row["tipe_penerimaan"],
             "tanggal_terima": str(row["tanggal_terima"]) if row["tanggal_terima"] else None,
@@ -186,10 +194,10 @@ def _rows_to_detail_items(rows) -> list:
             "ktp_kabkota_nama": row["ktp_kabkota_nama"],
             "ktp_kecamatan_nama": row["ktp_kecamatan_nama"],
             "ktp_kelurahan_nama": row["ktp_kelurahan_nama"],
-            "desil": row["desil"],
-            "usia": _hitung_usia(row["lahir_tanggal"]),
-            "tanggungan": row["tanggungan"],
-            "status_pernikahan": KAWIN_MAP.get(row["kawin_status"], row["kawin_status"]),
+            "desil": row["m_desil"],
+            "usia": _hitung_usia(row["m_tanggal_lahir"]),
+            "tanggungan": row["m_tanggungan"],
+            "status_pernikahan": KAWIN_MAP.get(row["m_kawin_status"], row["m_kawin_status"]),
         })
     return items
 
@@ -503,6 +511,7 @@ class MustahikService:
         sql = text("""
             SELECT
                 m.tanggal_terima,
+                m.nama_lengkap,
                 m.tipe_penerimaan,
                 m.rupiah,
                 p.program_nama,
@@ -534,6 +543,7 @@ class MustahikService:
             data.append({
                 "tahun": tanggal.year if tanggal else None,
                 "periode": _format_tanggal(tanggal),
+                "nama": row["nama_lengkap"],
                 "program": row["program_nama"],
                 "nominal": row["rupiah"],
                 "metode": METODE_MAP.get(row["tipe_penerimaan"], row["tipe_penerimaan"]),

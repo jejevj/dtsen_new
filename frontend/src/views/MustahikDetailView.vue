@@ -306,6 +306,7 @@
                     <th>Tahun</th>
                     <th>Lembaga Zakat</th>
                     <th>Periode</th>
+                    <th>Penerima</th>
                     <th>Program</th>
                     <th>Bidang</th>
                     <th>Nominal</th>
@@ -333,6 +334,7 @@
                       <td>{{ item.tahun }}</td>
                       <td>{{ item.laz }}</td>
                       <td>{{ item.periode }}</td>
+                      <td>{{ item.nama }}</td>
                       <td>{{ item.program }}</td>
                       <td>{{ item.bidang }}</td>
                       <td>
