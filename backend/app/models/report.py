@@ -266,17 +266,18 @@ class Report:
         sql_text = """
         SELECT db_staging_dtsen.t_mustahik_master.jenis_kelamin, IFNULL(COUNT(DISTINCT db_staging_dtsen.t_mustahik_master.nik), 0) mustahik
         FROM db_staging_dtsen.t_mustahik_master
+        JOIN t_mustahik ON t_mustahik.nik = db_staging_dtsen.t_mustahik_master.nik
         JOIN m_provinsi ON m_provinsi.provinsi_kode = db_staging_dtsen.t_mustahik_master.ktp_provinsi_kode
         JOIN m_kabkota ON m_kabkota.kabkota_kode = db_staging_dtsen.t_mustahik_master.ktp_kabkota_kode
         JOIN m_kecamatan ON m_kecamatan.kecamatan_kode = db_staging_dtsen.t_mustahik_master.ktp_kecamatan_kode
         JOIN m_kelurahan ON m_kelurahan.kelurahan_kode = db_staging_dtsen.t_mustahik_master.ktp_kelurahan_kode
-        WHERE db_staging_dtsen.t_mustahik_master.tanggal_terima >= :start_date
-        AND db_staging_dtsen.t_mustahik_master.tanggal_terima < :end_date
+        WHERE t_mustahik.tanggal_terima >= :start_date
+        AND t_mustahik.tanggal_terima < :end_date
         """
 
         lembaga = params.get("lembaga") or None
         if lembaga:
-            sql_text += " AND db_staging_dtsen.t_mustahik_master.laz_kode = :lembaga"
+            sql_text += " AND t_mustahik.laz_kode = :lembaga"
 
         sql_text += """
         GROUP BY db_staging_dtsen.t_mustahik_master.jenis_kelamin;
