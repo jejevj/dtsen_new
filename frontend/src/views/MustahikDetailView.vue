@@ -69,18 +69,18 @@
                             width:'80px',
                             height:'80px',
                             borderRadius:'16px',
-                            background:DESIL_COLORS[mustahik.desil].bg,
+                            background:desilColor.bg,
                             display:'flex',
                             alignItems:'center',
                             justifyContent:'center',
                             flexShrink:0,
-                            border:'2px solid '+DESIL_COLORS[mustahik.desil].border
+                            border:'2px solid '+desilColor.border
                         }">
                           <i
                             class="pi pi-user"
                             :style="{
                               fontSize:'24px',
-                              color:DESIL_COLORS[mustahik.desil].text
+                              color:desilColor.text
                             }"
                           ></i>
                         </div>
@@ -94,7 +94,7 @@
                     </td>
                   </tr>
                   <tr><td class="td-label">NIK</td><td class="td-value">{{ nikMasked }}</td></tr>
-                  <tr><td class="td-label">Desil</td><td class="td-value">{{ mustahik.desil }}</td></tr>
+                  <tr><td class="td-label">Desil</td><td class="td-value">{{ mustahik.desil ?? '-' }}</td></tr>
                   <tr><td class="td-label">Jenis Kelamin</td><td class="td-value">{{ mustahik.jenis_kelamin==='m'?'Laki-laki':'Perempuan' }}</td></tr>
                   <tr><td class="td-label">Usia</td><td class="td-value">{{ mustahik.usia }} tahun</td></tr>
                   <tr><td class="td-label">Agama</td><td class="td-value">{{ mustahik.agama }}</td></tr>
@@ -531,6 +531,12 @@ const DESIL_COLORS = {
     border: '#bfdbfe'
   }
 }
+
+const desilColor = computed(() => DESIL_COLORS[mustahik.value?.desil] ?? {
+  bg: '#f1f5f9',
+  text: '#64748b',
+  border: '#e2e8f0'
+})
 
 function maskNIK(nik) {
   if (!nik) return '-'
