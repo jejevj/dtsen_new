@@ -187,9 +187,9 @@ class Report:
         kelurahan_kode = params.get("kelurahan_kode") or None
         
         sql_text = """
-        SELECT t_mustahik_bappenas.desil, COUNT(DISTINCT t_mustahik.nik) nik_count, SUM(t_mustahik.rupiah) rupiah
+        SELECT t_mustahik_master.desil, COUNT(DISTINCT t_mustahik.nik) nik_count, SUM(t_mustahik.rupiah) rupiah
         FROM t_mustahik
-        JOIN t_mustahik_bappenas ON t_mustahik.nik = t_mustahik_bappenas.nik
+        JOIN t_mustahik_master ON t_mustahik.nik = t_mustahik_master.nik
         JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik.ktp_provinsi_kode
         JOIN m_kabkota ON m_kabkota.kabkota_kode = t_mustahik.ktp_kabkota_kode
         JOIN m_kecamatan ON m_kecamatan.kecamatan_kode = t_mustahik.ktp_kecamatan_kode
@@ -213,7 +213,7 @@ class Report:
         if kelurahan_kode:
             sql_text += " AND t_mustahik.ktp_kelurahan_kode = :kelurahan_kode "
 
-        sql_text += " GROUP BY t_mustahik_bappenas.desil;"
+        sql_text += " GROUP BY t_mustahik_master.desil;"
         
         sql = text(sql_text)
 
@@ -266,12 +266,11 @@ class Report:
         sql_text = """
         SELECT t_mustahik.jenis_kelamin, IFNULL(COUNT(DISTINCT t_mustahik.nik), 0) mustahik
         FROM t_mustahik
-        JOIN t_mustahik_bappenas ON t_mustahik.nik = t_mustahik_bappenas.nik
-        JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik_bappenas.ktp_provinsi_kode
-        JOIN m_kabkota ON m_kabkota.kabkota_kode = t_mustahik_bappenas.ktp_kabkota_kode
-        JOIN m_kecamatan ON m_kecamatan.kecamatan_kode = t_mustahik_bappenas.ktp_kecamatan_kode
-        JOIN m_kelurahan ON m_kelurahan.kelurahan_kode = t_mustahik_bappenas.ktp_kelurahan_kode
-        WHERE tanggal_terima >= :start_date
+        JOIN t_mustahik_master ON t_mustahik.nik = t_mustahik_master.nik
+        JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik_master.ktp_provinsi_kode
+        JOIN m_kabkota ON m_kabkota.kabkota_kode = t_mustahik_master.ktp_kabkota_kode
+        JOIN m_kecamatan ON m_kecamatan.kecamatan_kode = t_mustahik_master.ktp_kecamatan_kode
+        JOIN m_kelurahan ON m_kelurahan.kelurahan_kode = t_mustahik_master.ktp_kelurahan_kode        WHERE tanggal_terima >= :start_date
         AND tanggal_terima < :end_date
         """
 
@@ -369,7 +368,7 @@ class Report:
         sql = text("""
             SELECT t_mustahik.ktp_provinsi_kode, m_provinsi.provinsi_nama, SUM(t_mustahik.rupiah) penyaluran, COUNT(DISTINCT t_mustahik.nik) mustahik, COUNT(DISTINCT t_mustahik.laz_kode) laz_count
             FROM t_mustahik
-            LEFT JOIN t_mustahik_bappenas ON t_mustahik.mustahik_id = t_mustahik_bappenas.mustahik_id AND t_mustahik_bappenas.desil BETWEEN 1 AND 4
+            LEFT JOIN t_mustahik_master ON t_mustahik.mustahik_id = t_mustahik_master.mustahik_id AND t_mustahik_master.desil BETWEEN 1 AND 4
             JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik.ktp_provinsi_kode
             WHERE t_mustahik.tanggal_terima >= :start_date
             AND t_mustahik.tanggal_terima < :end_date
@@ -392,7 +391,7 @@ class Report:
         sql = text("""
             SELECT t_mustahik.ktp_provinsi_kode, t_mustahik.ktp_kabkota_kode, m_kabkota.kabkota_nama, SUM(t_mustahik.rupiah) penyaluran, COUNT(DISTINCT t_mustahik.nik) mustahik, COUNT(DISTINCT t_mustahik.laz_kode) laz_count
             FROM t_mustahik
-            LEFT JOIN t_mustahik_bappenas ON t_mustahik.mustahik_id = t_mustahik_bappenas.mustahik_id AND t_mustahik_bappenas.desil BETWEEN 1 AND 4
+            LEFT JOIN t_mustahik_master ON t_mustahik.mustahik_id = t_mustahik_master.mustahik_id AND t_mustahik_master.desil BETWEEN 1 AND 4
             JOIN m_kabkota ON m_kabkota.kabkota_kode = t_mustahik.ktp_kabkota_kode
             WHERE t_mustahik.tanggal_terima >= :start_date
             AND t_mustahik.tanggal_terima < :end_date
@@ -415,7 +414,7 @@ class Report:
         sql = text("""
             SELECT t_mustahik.ktp_provinsi_kode, t_mustahik.ktp_kabkota_kode, t_mustahik.ktp_kecamatan_kode, m_kecamatan.kecamatan_nama, SUM(rupiah) penyaluran, COUNT(DISTINCT nik) mustahik, COUNT(DISTINCT laz_kode) laz_count
             FROM t_mustahik
-            LEFT JOIN t_mustahik_bappenas ON t_mustahik.mustahik_id = t_mustahik_bappenas.mustahik_id AND t_mustahik_bappenas.desil BETWEEN 1 AND 4
+            LEFT JOIN t_mustahik_master ON t_mustahik.mustahik_id = t_mustahik_master.mustahik_id AND t_mustahik_master.desil BETWEEN 1 AND 4
             JOIN m_kecamatan ON m_kecamatan.kecamatan_kode = t_mustahik.ktp_kecamatan_kode
             WHERE t_mustahik.tanggal_terima >= :start_date
             AND t_mustahik.tanggal_terima < :end_date
@@ -589,7 +588,7 @@ class Report:
             SELECT DISTINCT t_mustahik.ktp_provinsi_kode zawa, t_mustahik.ktp_provinsi_kode kode, m_provinsi.provinsi_nama nama, t_dtsen_akses.laz_kode laz, 1 lvl,
             m_provinsi.provinsi_nama lvl_1, '-' lvl_2, '-' lvl_3, m_provinsi.provinsi_kode, null kabkota_kode, null kecamatan_kode
             FROM t_mustahik
-            JOIN t_mustahik_bappenas ON t_mustahik_bappenas.nik = t_mustahik.nik AND t_mustahik_bappenas.desil BETWEEN 1 AND 4
+            JOIN t_mustahik_master ON t_mustahik_master.nik = t_mustahik.nik AND t_mustahik_master.desil BETWEEN 1 AND 4
             JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik.ktp_provinsi_kode
             JOIN t_dtsen_akses ON t_dtsen_akses.laz_kode = t_mustahik.laz_kode OR t_dtsen_akses.laz_kode IS NULL
             WHERE t_dtsen_akses.email = :email
@@ -600,7 +599,7 @@ class Report:
             m_kabkota.kabkota_kode kode, m_kabkota.kabkota_nama nama, t_dtsen_akses.laz_kode laz, 2 lvl,
             m_provinsi.provinsi_nama lvl_1, m_kabkota.kabkota_nama lvl_2, '-' lvl_3, m_provinsi.provinsi_kode, m_kabkota.kabkota_kode, null kecamatan_kode
             FROM t_mustahik
-            JOIN t_mustahik_bappenas ON t_mustahik_bappenas.nik = t_mustahik.nik AND t_mustahik_bappenas.desil BETWEEN 1 AND 4
+            JOIN t_mustahik_master ON t_mustahik_master.nik = t_mustahik.nik AND t_mustahik_master.desil BETWEEN 1 AND 4
             JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik.ktp_provinsi_kode
             JOIN m_kabkota ON m_kabkota.provinsi_kode = m_provinsi.provinsi_kode
             JOIN t_dtsen_akses ON t_dtsen_akses.laz_kode = t_mustahik.laz_kode OR t_dtsen_akses.laz_kode IS NULL
@@ -612,7 +611,7 @@ class Report:
             m_kecamatan.kecamatan_kode kode, m_kecamatan.kecamatan_nama nama, t_dtsen_akses.laz_kode laz, 3 lvl, 
             m_provinsi.provinsi_nama lvl_1, m_kabkota.kabkota_nama lvl_2, m_kecamatan.kecamatan_nama lvl_3, m_provinsi.provinsi_kode, m_kabkota.kabkota_kode, m_kecamatan.kecamatan_kode
             FROM t_mustahik
-            JOIN t_mustahik_bappenas ON t_mustahik_bappenas.nik = t_mustahik.nik AND t_mustahik_bappenas.desil BETWEEN 1 AND 4
+            JOIN t_mustahik_master ON t_mustahik_master.nik = t_mustahik.nik AND t_mustahik_master.desil BETWEEN 1 AND 4
             JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik.ktp_provinsi_kode
             JOIN m_kabkota ON m_kabkota.provinsi_kode = m_provinsi.provinsi_kode
             JOIN m_kecamatan ON m_kecamatan.kabkota_kode = m_kabkota.kabkota_kode
@@ -1397,66 +1396,66 @@ class Report:
         SELECT DISTINCT wilayah.lvl, wilayah.zawa, wilayah.kode, wilayah.nama, wilayah.lvl_1, wilayah.lvl_2, wilayah.lvl_3
         , 0 baseline
         , (
-            SELECT COUNT(DISTINCT t_mustahik_bappenas.nik) 
-            FROM t_mustahik_bappenas JOIN t_mustahik ON t_mustahik.nik = t_mustahik_bappenas.nik
+            SELECT COUNT(DISTINCT t_mustahik_master.nik) 
+            FROM t_mustahik_master JOIN t_mustahik ON t_mustahik.nik = t_mustahik_master.nik
             WHERE t_mustahik.lahir_tanggal >= :tahun_lahir_1
             AND t_mustahik.tanggal_terima >= :tahun_awal 
             AND t_mustahik.tanggal_terima < :tahun_akhir 
-            AND t_mustahik_bappenas.""" + sql_param_data + """ = wilayah.kode 
+            AND t_mustahik_master.""" + sql_param_data + """ = wilayah.kode 
             """ + sql_laz + """
         ) usia_1
         , (
-            SELECT COUNT(DISTINCT t_mustahik_bappenas.nik) 
-            FROM t_mustahik_bappenas JOIN t_mustahik ON t_mustahik.nik = t_mustahik_bappenas.nik
+            SELECT COUNT(DISTINCT t_mustahik_master.nik) 
+            FROM t_mustahik_master JOIN t_mustahik ON t_mustahik.nik = t_mustahik_master.nik
             WHERE t_mustahik.lahir_tanggal >= :tahun_lahir_2 AND t_mustahik.lahir_tanggal < :tahun_lahir_1
             AND t_mustahik.tanggal_terima >= :tahun_awal 
             AND t_mustahik.tanggal_terima < :tahun_akhir 
-            AND t_mustahik_bappenas.""" + sql_param_data + """ = wilayah.kode 
+            AND t_mustahik_master.""" + sql_param_data + """ = wilayah.kode 
             """ + sql_laz + """
         ) usia_2
         , (
-            SELECT COUNT(DISTINCT t_mustahik_bappenas.nik) 
-            FROM t_mustahik_bappenas JOIN t_mustahik ON t_mustahik.nik = t_mustahik_bappenas.nik
+            SELECT COUNT(DISTINCT t_mustahik_master.nik) 
+            FROM t_mustahik_master JOIN t_mustahik ON t_mustahik.nik = t_mustahik_master.nik
             WHERE t_mustahik.lahir_tanggal >= :tahun_lahir_3 AND t_mustahik.lahir_tanggal < :tahun_lahir_2
             AND t_mustahik.tanggal_terima >= :tahun_awal 
             AND t_mustahik.tanggal_terima < :tahun_akhir 
-            AND t_mustahik_bappenas.""" + sql_param_data + """ = wilayah.kode 
+            AND t_mustahik_master.""" + sql_param_data + """ = wilayah.kode 
             """ + sql_laz + """
         ) usia_3
         , (
-            SELECT COUNT(DISTINCT t_mustahik_bappenas.nik) 
-            FROM t_mustahik_bappenas JOIN t_mustahik ON t_mustahik.nik = t_mustahik_bappenas.nik
+            SELECT COUNT(DISTINCT t_mustahik_master.nik) 
+            FROM t_mustahik_master JOIN t_mustahik ON t_mustahik.nik = t_mustahik_master.nik
             WHERE t_mustahik.lahir_tanggal >= :tahun_lahir_4 AND t_mustahik.lahir_tanggal < :tahun_lahir_3
             AND t_mustahik.tanggal_terima >= :tahun_awal 
             AND t_mustahik.tanggal_terima < :tahun_akhir 
-            AND t_mustahik_bappenas.""" + sql_param_data + """ = wilayah.kode 
+            AND t_mustahik_master.""" + sql_param_data + """ = wilayah.kode 
             """ + sql_laz + """
         ) usia_4
         , (
-            SELECT COUNT(DISTINCT t_mustahik_bappenas.nik) 
-            FROM t_mustahik_bappenas JOIN t_mustahik ON t_mustahik.nik = t_mustahik_bappenas.nik
+            SELECT COUNT(DISTINCT t_mustahik_master.nik) 
+            FROM t_mustahik_master JOIN t_mustahik ON t_mustahik.nik = t_mustahik_master.nik
             WHERE t_mustahik.lahir_tanggal >= :tahun_lahir_5 AND t_mustahik.lahir_tanggal < :tahun_lahir_4
             AND t_mustahik.tanggal_terima >= :tahun_awal 
             AND t_mustahik.tanggal_terima < :tahun_akhir 
-            AND t_mustahik_bappenas.""" + sql_param_data + """ = wilayah.kode 
+            AND t_mustahik_master.""" + sql_param_data + """ = wilayah.kode 
             """ + sql_laz + """
         ) usia_5
         , (
-            SELECT COUNT(DISTINCT t_mustahik_bappenas.nik) 
-            FROM t_mustahik_bappenas JOIN t_mustahik ON t_mustahik.nik = t_mustahik_bappenas.nik
+            SELECT COUNT(DISTINCT t_mustahik_master.nik) 
+            FROM t_mustahik_master JOIN t_mustahik ON t_mustahik.nik = t_mustahik_master.nik
             WHERE t_mustahik.lahir_tanggal >= :tahun_lahir_6 AND t_mustahik.lahir_tanggal < :tahun_lahir_5
             AND t_mustahik.tanggal_terima >= :tahun_awal 
             AND t_mustahik.tanggal_terima < :tahun_akhir 
-            AND t_mustahik_bappenas.""" + sql_param_data + """ = wilayah.kode 
+            AND t_mustahik_master.""" + sql_param_data + """ = wilayah.kode 
             """ + sql_laz + """
         ) usia_6
         , (
-            SELECT COUNT(DISTINCT t_mustahik_bappenas.nik) 
-            FROM t_mustahik_bappenas JOIN t_mustahik ON t_mustahik.nik = t_mustahik_bappenas.nik
+            SELECT COUNT(DISTINCT t_mustahik_master.nik) 
+            FROM t_mustahik_master JOIN t_mustahik ON t_mustahik.nik = t_mustahik_master.nik
             WHERE t_mustahik.lahir_tanggal < :tahun_lahir_6
             AND t_mustahik.tanggal_terima >= :tahun_awal 
             AND t_mustahik.tanggal_terima < :tahun_akhir 
-            AND t_mustahik_bappenas.""" + sql_param_data + """ = wilayah.kode 
+            AND t_mustahik_master.""" + sql_param_data + """ = wilayah.kode 
             """ + sql_laz + """
         ) usia_7
         FROM (
@@ -1526,7 +1525,7 @@ class Report:
             (
                 SELECT DISTINCT t_mustahik.ktp_provinsi_kode kode, t_dtsen_akses.laz_kode laz, t_mustahik.program_kode, SUM(t_mustahik.rupiah) rupiah, COUNT(DISTINCT t_mustahik.nik) mustahik
                 FROM t_mustahik
-                JOIN t_mustahik_bappenas ON t_mustahik_bappenas.nik = t_mustahik.nik AND t_mustahik_bappenas.desil BETWEEN 1 AND 4
+                JOIN t_mustahik_master ON t_mustahik_master.nik = t_mustahik.nik AND t_mustahik_master.desil BETWEEN 1 AND 4
                 JOIN m_provinsi ON m_provinsi.provinsi_kode = t_mustahik.ktp_provinsi_kode
                 JOIN t_dtsen_akses ON t_dtsen_akses.laz_kode = t_mustahik.laz_kode OR t_dtsen_akses.laz_kode IS NULL
                 WHERE t_dtsen_akses.email = :email
