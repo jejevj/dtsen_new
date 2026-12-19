@@ -306,7 +306,7 @@
                     <th>Tahun</th>
                     <th>Lembaga Zakat</th>
                     <th>Periode</th>
-                    <th>Penerima</th>
+                    <th v-if="!isLaz">Penerima</th>
                     <th>Program</th>
                     <th>Bidang</th>
                     <th>Nominal</th>
@@ -316,13 +316,13 @@
                 </thead>
                 <tbody>
                   <tr v-if="loadingRiwayat">
-                      <td colspan="8" class="table-info">
+                      <td :colspan="isLaz ? 8 : 9" class="table-info">
                           <i class="pi pi-spin pi-spinner"></i>
                           Memuat riwayat penyaluran bantuan...
                       </td>
                   </tr>
                   <tr v-else-if="riwayatFiltered.length === 0">
-                      <td colspan="8" class="table-info">
+                      <td :colspan="isLaz ? 8 : 9" class="table-info">
                           Belum ada riwayat penyaluran bantuan.
                       </td>
                   </tr>
@@ -334,7 +334,7 @@
                       <td>{{ item.tahun }}</td>
                       <td>{{ item.laz }}</td>
                       <td>{{ item.periode }}</td>
-                      <td>{{ item.nama }}</td>
+                      <td v-if="!isLaz">{{ item.nama }}</td>
                       <td>{{ item.program }}</td>
                       <td>{{ item.bidang }}</td>
                       <td>
@@ -376,6 +376,7 @@ const nikMasked = computed(() => {
 })
 
 const authStore = useAuthStore()
+const isLaz = computed(() => authStore.user?.akun_types?.trim().toLowerCase() === 'laz')
 const { userIdentifier } = useWatermark()
 
 const filterLaz = ref(authStore.user?.laz_kode || '')
