@@ -710,7 +710,7 @@ const filterGroups = computed(() => {
           ]
         },
         {
-          title: 'Penyaluran',
+          title: 'Pendistribusian dan Pendayagunaan',
           fields: [
             {
                 key: 'jumlah_lembaga',
