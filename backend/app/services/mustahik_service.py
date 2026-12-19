@@ -303,6 +303,16 @@ class MustahikService:
             where.append("m.tipe_penerimaan=:tipe_penerimaan")
             bind["tipe_penerimaan"] = params["tipe_penerimaan"]
 
+        for key, expression in (
+            ("jumlah_lembaga", select_total_laz_kontribusi),
+            ("jumlah_penerimaan", select_total_transaksi),
+        ):
+            for suffix, operator in (("min", ">="), ("max", "<=")):
+                param = f"{key}_{suffix}"
+                if params.get(param) not in (None, ""):
+                    where.append(f"COALESCE({expression}, 0) {operator} :{param}")
+                    bind[param] = int(params[param])
+
         if params.get("jumlah_penyaluran_min"):
             where.append("m.total_rupiah >= :jumlah_min")
             bind["jumlah_min"] = params["jumlah_penyaluran_min"]

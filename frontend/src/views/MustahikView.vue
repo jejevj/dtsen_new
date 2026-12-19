@@ -298,6 +298,10 @@
                                         usiaTouched = true
                                     else if (field.key === 'jumlah_penyaluran')
                                         penyaluranTouched = true
+                                    else if (field.key === 'jumlah_lembaga')
+                                        lembagaTouched = true
+                                    else if (field.key === 'jumlah_penerimaan')
+                                        penerimaanTouched = true
                                 }
                             "
                         />
@@ -376,6 +380,8 @@ const programOptions = ref([])
 
 const usiaTouched = ref(false)
 const penyaluranTouched = ref(false)
+const lembagaTouched = ref(false)
+const penerimaanTouched = ref(false)
 const filterInfo = ref({
     laz_kode: null,
     laz_nama: null
@@ -404,6 +410,10 @@ const activeFilterCount = computed(() => {
         }
         if (k === 'jumlah_penyaluran') {
             if (penyaluranTouched.value) count++
+            continue
+        }
+        if (k === 'jumlah_lembaga' || k === 'jumlah_penerimaan') {
+            if (k === 'jumlah_lembaga' ? lembagaTouched.value : penerimaanTouched.value) count++
             continue
         }
         if (v !== '' && v != null) {
@@ -458,6 +468,13 @@ async function fetchMustahik(page = 1) {
             }
             continue
         }
+        if (k === 'jumlah_lembaga' || k === 'jumlah_penerimaan') {
+            if (k === 'jumlah_lembaga' ? lembagaTouched.value : penerimaanTouched.value) {
+                params[`${k}_min`] = v[0]
+                params[`${k}_max`] = v[1]
+            }
+            continue
+        }
         if (v !== '' && v != null) {
             params[k] = v
         }
@@ -505,6 +522,8 @@ const activeFilters = reactive({
   kk:'',
 
   usia: [0, 100],
+  jumlah_lembaga: [0, 200],
+  jumlah_penerimaan: [0, 100],
   jumlah_penyaluran: [0, 100000000],
 
   usia_min:'',
@@ -694,8 +713,22 @@ const filterGroups = computed(() => {
           title: 'Penyaluran',
           fields: [
             {
+                key: 'jumlah_lembaga',
+                label: 'Jumlah Lembaga Pemberi',
+                type: 'range-slider',
+                min: 0,
+                max: 200
+            },
+            {
+                key: 'jumlah_penerimaan',
+                label: 'Jumlah Penerimaan',
+                type: 'range-slider',
+                min: 0,
+                max: 100
+            },
+            {
                 key: 'jumlah_penyaluran',
-                label: 'Jumlah Penyaluran',
+                label: 'Total Nominal Penerimaan',
                 type: 'range-slider',
                 min: 0,
                 max: 100000000,
@@ -946,10 +979,14 @@ function resetFilter() {
         activeFilters[k] = ''
 
     activeFilters.usia = [0,100]
+    activeFilters.jumlah_lembaga = [0,200]
+    activeFilters.jumlah_penerimaan = [0,100]
     activeFilters.jumlah_penyaluran = [0,100000000]
 
     usiaTouched.value = false
     penyaluranTouched.value = false
+    lembagaTouched.value = false
+    penerimaanTouched.value = false
 
     globalSearch.value = ''
 
